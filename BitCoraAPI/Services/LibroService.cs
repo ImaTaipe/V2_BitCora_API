@@ -116,14 +116,29 @@ public class LibroService : ILibroService
     public async Task<bool> DeleteAsync(int id)
     {
         var libro =
-            await _context.Libros
-                .FirstOrDefaultAsync(x => x.Id == id);
+        await _context.Libros
+            .FirstOrDefaultAsync(x => x.Id == id);
 
         if (libro == null)
             return false;
+        if (!string.IsNullOrEmpty(libro.UrlImagen))
+        {
+            var fileName = Path.GetFileName(libro.UrlImagen);
+
+            var filePath = Path.Combine(
+                _environment.WebRootPath,
+                "images",
+                fileName
+            );
+
+            if (File.Exists(filePath))
+            {
+                File.Delete(filePath);
+            }
+        }
 
         _context.Libros.Remove(libro);
-
+        
         await _context.SaveChangesAsync();
 
         return true;
