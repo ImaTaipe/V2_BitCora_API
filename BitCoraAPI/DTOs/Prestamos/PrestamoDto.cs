@@ -19,5 +19,6 @@
         public DateTime? FechaEntregaReal { get; set; }
 
         public string Estado { get; set; } = "";
+        public string Alerta { get; set; } = "";
     }
 }

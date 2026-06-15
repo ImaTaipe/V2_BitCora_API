@@ -9,5 +9,6 @@ namespace BitCoraAPI.Services
 
         Task<DashboardBibliotecarioDto>
             GetDashboardBibliotecarioAsync();
+        Task<DashboardLectorDto>GetDashboardLectorAsync( int usuarioId);
     }
 }

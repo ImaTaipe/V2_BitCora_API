@@ -67,4 +67,36 @@ public class PrestamosController : ControllerBase
 
         return Ok();
     }
+
+    [HttpGet("activos-usuario/{usuarioId}")]
+    public async Task<IActionResult> GetActivosUsuario(int usuarioId)
+    {
+        var prestamos = await _service.GetAllAsync();
+
+        var activos = prestamos
+            .Where(x =>
+                x.UsuarioId == usuarioId &&
+                x.Estado != "Devuelto")
+            .ToList();
+
+        return Ok(activos);
+    }
+
+    [Authorize]
+    [HttpGet("mis-libros-resenables")]
+    public async Task<IActionResult>
+    MisLibrosResenables()
+    {
+        var usuarioId =
+            int.Parse(
+                User.FindFirst(
+                    System.Security.Claims.ClaimTypes
+                        .NameIdentifier)!
+                .Value);
+
+        return Ok(
+            await _service
+                .GetLibrosResenablesAsync(
+                    usuarioId));
+    }
 }

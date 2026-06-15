@@ -2,6 +2,7 @@
 using BitCoraAPI.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace BitCoraAPI.Controllers
 {
@@ -49,11 +50,13 @@ namespace BitCoraAPI.Controllers
 
         [Authorize]
         [HttpPost]
-        public async Task<IActionResult>
-            Create(CreateResenaDto dto)
+        public async Task<IActionResult> Create(CreateResenaDto dto)
         {
-            return Ok(
-                await _service.CreateAsync(dto));
+            var usuarioId = int.Parse(
+                User.FindFirst(ClaimTypes.NameIdentifier)!.Value
+            );
+
+            return Ok(await _service.CreateAsync(dto, usuarioId));
         }
 
         [Authorize(

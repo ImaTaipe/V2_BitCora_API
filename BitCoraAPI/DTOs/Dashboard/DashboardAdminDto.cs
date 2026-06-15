@@ -12,6 +12,12 @@
 
         public int MultasPendientes { get; set; }
 
+        public int PrestamosVencidos { get; set; }
+
+        public int LibrosSinStock { get; set; }
+
+        public decimal MontoPendienteMultas { get; set; }
+
         public List<string> TopLibros { get; set; } = [];
 
         public List<string> UsuariosSancionados { get; set; } = [];

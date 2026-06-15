@@ -9,7 +9,7 @@ namespace BitCoraAPI.Services
         Task<ResenaDto?> GetByIdAsync(int id);
 
         Task<List<ResenaDto>> GetByLibroAsync(int libroId);
-        Task<ResenaDto> CreateAsync(CreateResenaDto dto);
+        Task<ResenaDto> CreateAsync(CreateResenaDto dto, int usuarioId);
 
         Task<bool> DeleteAsync(int id);
     }

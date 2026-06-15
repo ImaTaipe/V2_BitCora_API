@@ -26,9 +26,10 @@ public class UsuarioService : IUsuarioService
         GetAllAsync()
     {
         var usuarios =
-            await _context.Usuarios
-                .OrderBy(x => x.NombreCompleto)
-                .ToListAsync();
+        await _context.Usuarios
+            .OrderByDescending(x => x.Estado)
+            .ThenBy(x => x.NombreCompleto)
+            .ToListAsync();
 
         return _mapper.Map<List<UsuarioDto>>(
             usuarios);
@@ -127,7 +128,7 @@ public class UsuarioService : IUsuarioService
     }
 
     public async Task<bool>
-        DeleteAsync(int id)
+    DeleteAsync(int id)
     {
         var usuario =
             await _context.Usuarios
@@ -137,7 +138,7 @@ public class UsuarioService : IUsuarioService
         if (usuario == null)
             return false;
 
-        _context.Usuarios.Remove(usuario);
+        usuario.Estado = false;
 
         await _context.SaveChangesAsync();
 

@@ -5,5 +5,7 @@
         public int LibroId { get; set; }
 
         public int UsuarioId { get; set; }
+
+        public DateTime FechaDevolucionMaxima { get; set; }
     }
 }

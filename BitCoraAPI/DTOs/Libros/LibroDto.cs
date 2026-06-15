@@ -19,7 +19,9 @@
         public int Stock { get; set; }
 
         public string? UrlImagen { get; set; }
-
         public bool Estado { get; set; }
+        public double PromedioEstrellas { get; set; }
+
+        public int CantidadResenas { get; set; }
     }
 }

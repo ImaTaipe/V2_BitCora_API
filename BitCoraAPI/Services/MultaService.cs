@@ -18,12 +18,18 @@ namespace BitCoraAPI.Services
         {
             return await _context.Multas
                 .Include(x => x.Usuario)
+                .Include(x => x.Prestamo)
+                    .ThenInclude(x => x.Libro)
                 .Select(x => new MultaDto
                 {
                     Id = x.Id,
                     PrestamoId = x.PrestamoId,
                     UsuarioId = x.UsuarioId,
                     Usuario = x.Usuario!.NombreCompleto,
+
+                    LibroId = x.Prestamo!.LibroId,
+                    Libro = x.Prestamo!.Libro!.Titulo,
+
                     Monto = x.Monto,
                     Motivo = x.Motivo,
                     Estado = x.Estado,
@@ -36,6 +42,8 @@ namespace BitCoraAPI.Services
         {
             return await _context.Multas
                 .Include(x => x.Usuario)
+                .Include(x => x.Prestamo)
+                    .ThenInclude(x => x.Libro)
                 .Where(x => x.Id == id)
                 .Select(x => new MultaDto
                 {
@@ -43,6 +51,10 @@ namespace BitCoraAPI.Services
                     PrestamoId = x.PrestamoId,
                     UsuarioId = x.UsuarioId,
                     Usuario = x.Usuario!.NombreCompleto,
+
+                    LibroId = x.Prestamo!.LibroId,
+                    Libro = x.Prestamo!.Libro!.Titulo,
+
                     Monto = x.Monto,
                     Motivo = x.Motivo,
                     Estado = x.Estado,

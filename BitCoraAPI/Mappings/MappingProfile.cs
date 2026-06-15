@@ -11,7 +11,21 @@ public class MappingProfile : Profile
 {
     public MappingProfile()
     {
-        CreateMap<Libro, LibroDto>();
+        CreateMap<Libro, LibroDto>()
+    .ForMember(
+        dest => dest.CantidadResenas,
+        opt => opt.MapFrom(
+            src => src.Resenas == null
+                ? 0
+                : src.Resenas.Count))
+    .ForMember(
+        dest => dest.PromedioEstrellas,
+        opt => opt.MapFrom(
+            src => src.Resenas == null ||
+                   !src.Resenas.Any()
+                ? 0
+                : src.Resenas.Average(
+                    r => r.Estrellas)));
 
         CreateMap<CreateLibroDto, Libro>();
 

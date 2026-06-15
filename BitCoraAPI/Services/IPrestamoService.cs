@@ -12,4 +12,7 @@ public interface IPrestamoService
         CreatePrestamoDto dto);
 
     Task<bool> DevolverAsync(int id);
+    Task<List<LibroResenableDto>>
+    GetLibrosResenablesAsync(
+        int usuarioId);
 }

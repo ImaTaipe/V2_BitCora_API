@@ -106,7 +106,9 @@ namespace BitCoraAPI.Services
         }
 
         public async Task<ResenaDto>
-            CreateAsync(CreateResenaDto dto)
+    CreateAsync(
+        CreateResenaDto dto,
+        int usuarioId)
         {
             if (dto.Estrellas < 1 ||
                 dto.Estrellas > 5)
@@ -115,23 +117,38 @@ namespace BitCoraAPI.Services
                     "Las estrellas deben estar entre 1 y 5");
             }
 
+            var tuvoPrestamo =
+                await _context.Prestamos
+                    .AnyAsync(x =>
+                        x.UsuarioId == usuarioId &&
+                        x.LibroId == dto.LibroId);
+
+            if (!tuvoPrestamo)
+            {
+                throw new Exception(
+                    "El usuario no ha leído este libro");
+            }
+
+            var existeResena =
+                await _context.Resenas
+                    .AnyAsync(x =>
+                        x.UsuarioId == usuarioId &&
+                        x.LibroId == dto.LibroId);
+
+            if (existeResena)
+            {
+                throw new Exception(
+                    "Ya existe una reseña para este libro");
+            }
+
             var resena =
                 new Resena
                 {
-                    LibroId =
-                        dto.LibroId,
-
-                    UsuarioId =
-                        dto.UsuarioId,
-
-                    Comentario =
-                        dto.Comentario,
-
-                    Estrellas =
-                        dto.Estrellas,
-
-                    Fecha =
-                        DateTime.Now
+                    LibroId = dto.LibroId,
+                    UsuarioId = usuarioId,
+                    Comentario = dto.Comentario,
+                    Estrellas = dto.Estrellas,
+                    Fecha = DateTime.Now
                 };
 
             _context.Resenas.Add(resena);

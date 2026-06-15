@@ -1,6 +1,7 @@
 ﻿using BitCoraAPI.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace BitCoraAPI.Controllers
 {
@@ -38,6 +39,23 @@ namespace BitCoraAPI.Controllers
             return Ok(
                 await _service
                     .GetDashboardBibliotecarioAsync());
+        }
+
+        [Authorize(Roles = "Lector")]
+        [HttpGet("lector")]
+        public async Task<IActionResult>
+Lector()
+        {
+            var usuarioId =
+                int.Parse(
+                    User.FindFirst(
+                        ClaimTypes.NameIdentifier)!
+                    .Value);
+
+            return Ok(
+                await _service
+                    .GetDashboardLectorAsync(
+                        usuarioId));
         }
     }
 }

@@ -10,15 +10,15 @@ public class PrestamoService : IPrestamoService
 {
     private readonly BibliotecaDbContext _context;
 
-    public PrestamoService(
-        BibliotecaDbContext context)
+    public PrestamoService(BibliotecaDbContext context)
     {
         _context = context;
     }
 
-    public async Task<List<PrestamoDto>>
-        GetAllAsync()
+    public async Task<List<PrestamoDto>> GetAllAsync()
     {
+        var fechaActual = DateTime.Now;
+
         return await _context.Prestamos
             .Include(x => x.Libro)
             .Include(x => x.Usuario)
@@ -35,21 +35,20 @@ public class PrestamoService : IPrestamoService
                 Usuario = x.Usuario!.NombreCompleto,
 
                 FechaPrestamo = x.FechaPrestamo,
-
-                FechaDevolucionMaxima =
-                    x.FechaDevolucionMaxima,
-
-                FechaEntregaReal =
-                    x.FechaEntregaReal,
-
-                Estado = x.Estado
+                FechaDevolucionMaxima = x.FechaDevolucionMaxima,
+                FechaEntregaReal = x.FechaEntregaReal,
+                Estado = x.Estado,
+                Alerta = x.Estado == "Devuelto" ? "Devuelto" :
+                         EF.Functions.DateDiffDay(fechaActual, x.FechaDevolucionMaxima) < 0 ? "Vencido" :
+                         EF.Functions.DateDiffDay(fechaActual, x.FechaDevolucionMaxima) <= 3 ? "Vence pronto" : "Vigente"
             })
             .ToListAsync();
     }
 
-    public async Task<PrestamoDto?>
-        GetByIdAsync(int id)
+    public async Task<PrestamoDto?> GetByIdAsync(int id)
     {
+        var fechaActual = DateTime.Now;
+
         return await _context.Prestamos
             .Include(x => x.Libro)
             .Include(x => x.Usuario)
@@ -67,97 +66,120 @@ public class PrestamoService : IPrestamoService
                 Usuario = x.Usuario!.NombreCompleto,
 
                 FechaPrestamo = x.FechaPrestamo,
+                FechaDevolucionMaxima = x.FechaDevolucionMaxima,
+                FechaEntregaReal = x.FechaEntregaReal,
+                Estado = x.Estado,
 
-                FechaDevolucionMaxima =
-                    x.FechaDevolucionMaxima,
-
-                FechaEntregaReal =
-                    x.FechaEntregaReal,
-
-                Estado = x.Estado
+                Alerta = x.Estado == "Devuelto" ? "Devuelto" :
+                         EF.Functions.DateDiffDay(fechaActual, x.FechaDevolucionMaxima) < 0 ? "Vencido" :
+                         EF.Functions.DateDiffDay(fechaActual, x.FechaDevolucionMaxima) <= 3 ? "Vence pronto" : "Vigente"
             })
             .FirstOrDefaultAsync();
     }
 
-    public async Task<PrestamoDto>
-        CreateAsync(CreatePrestamoDto dto)
+    public async Task<PrestamoDto> CreateAsync(CreatePrestamoDto dto)
     {
-        var libro =
-            await _context.Libros
-                .FirstOrDefaultAsync(x =>
-                    x.Id == dto.LibroId);
+        var libro = await _context.Libros
+            .FirstOrDefaultAsync(x => x.Id == dto.LibroId);
 
         if (libro == null)
-            throw new Exception(
-                "Libro no existe");
+            throw new Exception("Libro no existe");
 
         if (libro.Stock <= 0)
-            throw new Exception(
-                "Sin stock disponible");
+            throw new Exception("Sin stock disponible");
 
-        var usuario =
-            await _context.Usuarios
-                .FirstOrDefaultAsync(x =>
-                    x.Id == dto.UsuarioId);
+        var usuario = await _context.Usuarios
+            .FirstOrDefaultAsync(x => x.Id == dto.UsuarioId);
 
         if (usuario == null)
-            throw new Exception(
-                "Usuario no existe");
+            throw new Exception("Usuario no existe");
 
         libro.Stock--;
 
-        var prestamo =
-            new Prestamo
-            {
-                LibroId = dto.LibroId,
+        var fechaMaxima = dto.FechaDevolucionMaxima;
 
-                UsuarioId = dto.UsuarioId,
+        if (fechaMaxima < DateTime.Now.Date)
+        {
+            fechaMaxima = DateTime.Now.AddDays(7);
+        }
 
-                FechaPrestamo = DateTime.Now,
+        if (fechaMaxima > DateTime.Now.AddDays(21))
+        {
+            fechaMaxima = DateTime.Now.AddDays(21);
+        }
 
-                FechaDevolucionMaxima =
-                    DateTime.Now.AddDays(7),
+        var prestamo = new Prestamo
+        {
+            LibroId = dto.LibroId,
 
-                Estado = "Entregado",
+            UsuarioId = dto.UsuarioId,
 
-                FechaCreacion = DateTime.Now
-            };
+            FechaPrestamo = DateTime.Now,
+
+            FechaDevolucionMaxima = fechaMaxima,
+
+            Estado = "Entregado",
+
+            FechaCreacion = DateTime.Now
+        };
 
         _context.Prestamos.Add(prestamo);
 
         await _context.SaveChangesAsync();
 
-        return await GetByIdAsync(
-            prestamo.Id)
-            ?? throw new Exception();
+        return await GetByIdAsync(prestamo.Id) ?? throw new Exception();
     }
 
-    public async Task<bool>
-        DevolverAsync(int id)
+    public async Task<bool> DevolverAsync(int id)
     {
-        var prestamo =
-            await _context.Prestamos
-                .Include(x => x.Libro)
-                .FirstOrDefaultAsync(x =>
-                    x.Id == id);
+        var prestamo = await _context.Prestamos
+            .Include(x => x.Libro)
+            .FirstOrDefaultAsync(x => x.Id == id);
 
         if (prestamo == null)
             return false;
 
-        if (prestamo.Estado ==
-            "Devuelto")
+        if (prestamo.Estado == "Devuelto")
             return false;
 
-        prestamo.Estado =
-            "Devuelto";
-
-        prestamo.FechaEntregaReal =
-            DateTime.Now;
-
+        prestamo.Estado = "Devuelto";
+        prestamo.FechaEntregaReal = DateTime.Now;
         prestamo.Libro!.Stock++;
 
         await _context.SaveChangesAsync();
 
         return true;
+    }
+    public async Task<List<LibroResenableDto>>
+    GetLibrosResenablesAsync(
+        int usuarioId)
+    {
+        var librosResenados =
+            await _context.Resenas
+                .Where(x =>
+                    x.UsuarioId == usuarioId)
+                .Select(x =>
+                    x.LibroId)
+                .ToListAsync();
+
+        return await _context.Prestamos
+            .Include(x => x.Libro)
+
+            .Where(x =>
+                x.UsuarioId == usuarioId &&
+                !librosResenados.Contains(
+                    x.LibroId))
+
+            .Select(x =>
+                new LibroResenableDto
+                {
+                    LibroId = x.LibroId,
+
+                    Titulo = x.Libro!.Titulo
+                })
+
+            .Distinct()
+
+            .ToListAsync();
     }
 }

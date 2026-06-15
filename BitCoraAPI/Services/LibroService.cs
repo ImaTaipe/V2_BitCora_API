@@ -33,9 +33,11 @@ public class LibroService : ILibroService
     public async Task<List<LibroDto>> GetAllAsync()
     {
         var libros =
-            await _context.Libros
-                .OrderBy(x => x.Titulo)
-                .ToListAsync();
+    await _context.Libros
+        .Include(x => x.Resenas)
+        .Where(x => x.Estado)
+        .OrderBy(x => x.Titulo)
+        .ToListAsync();
 
         return _mapper.Map<List<LibroDto>>(libros);
     }
@@ -44,6 +46,7 @@ public class LibroService : ILibroService
     {
         var libro =
             await _context.Libros
+                .Include(x => x.Resenas)
                 .FirstOrDefaultAsync(x => x.Id == id);
 
         if (libro == null)
@@ -119,10 +122,17 @@ public class LibroService : ILibroService
             await _context.Libros
                 .FirstOrDefaultAsync(x => x.Id == id);
 
-        if (libro == null)
-            return false;
+        if (libro == null) return false;
 
-        _context.Libros.Remove(libro);
+        var tienePrestamos =
+            await _context.Prestamos
+                .AnyAsync(x => x.LibroId == id);
+
+        if (tienePrestamos)
+            throw new Exception(
+                "No se puede eliminar un libro con préstamos registrados");
+
+        libro.Estado = false;
 
         await _context.SaveChangesAsync();
 

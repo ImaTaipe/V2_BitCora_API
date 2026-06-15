@@ -10,6 +10,9 @@
 
         public string Usuario { get; set; } = string.Empty;
 
+        public int LibroId { get; set; }
+        public string Libro { get; set; } = string.Empty;
+
         public decimal Monto { get; set; }
 
         public string Motivo { get; set; } = string.Empty;
