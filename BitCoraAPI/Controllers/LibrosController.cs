@@ -55,10 +55,11 @@ public class LibrosController : ControllerBase
 
     [Authorize(Roles = "Administrador")]
     [HttpPut("{id}")]
+    [Consumes("multipart/form-data")]
     public async Task<IActionResult>
-        Update(
-            int id,
-            UpdateLibroDto dto)
+    Update(
+        int id,
+        [FromForm] UpdateLibroDto dto)
     {
         var result =
             await _service.UpdateAsync(

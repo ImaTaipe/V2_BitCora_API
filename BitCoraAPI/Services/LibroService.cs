@@ -85,8 +85,8 @@ public class LibroService : ILibroService
     }
 
     public async Task<bool> UpdateAsync(
-        int id,
-        UpdateLibroDto dto)
+    int id,
+    UpdateLibroDto dto)
     {
         var libro =
             await _context.Libros
@@ -104,6 +104,10 @@ public class LibroService : ILibroService
         libro.Stock = dto.Stock;
         libro.Estado = dto.Estado;
 
+        if (dto.Imagen != null)
+        {
+            libro.UrlImagen = await SaveImage(dto.Imagen);
+        }
         await _context.SaveChangesAsync();
 
         return true;
