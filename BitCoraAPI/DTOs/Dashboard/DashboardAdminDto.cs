@@ -21,5 +21,16 @@
         public List<string> TopLibros { get; set; } = [];
 
         public List<string> UsuariosSancionados { get; set; } = [];
+        public List<string> MesesPrestamos { get; set; } = [];
+
+        public List<int> PrestamosPorMes { get; set; } = [];
+
+        public List<string> TopLibrosLabels { get; set; } = [];
+
+        public List<int> TopLibrosCantidad { get; set; } = [];
+
+        public int LibrosDisponibles { get; set; }
+
+        public int LibrosPrestados { get; set; }
     }
 }
