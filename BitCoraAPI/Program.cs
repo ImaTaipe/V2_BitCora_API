@@ -10,7 +10,7 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
+//FINALLLLL
 // ======================================
 // DATABASE
 // ======================================
@@ -68,25 +68,18 @@ builder.Services
     });
 
 
-// ======================================
 // AUTHORIZATION
-// ======================================
 
 builder.Services.AddAuthorization();
-
-
-// ======================================
 // AUTOMAPPER
-// ======================================
+
 
 builder.Services.AddAutoMapper(cfg =>
+
 {
 }, typeof(MappingProfile).Assembly);
 
-
-// ======================================
 // SERVICES
-// ======================================
 
 builder.Services.AddScoped<IJwtService, JwtService>();
 
@@ -101,20 +94,6 @@ builder.Services.AddScoped<IMultaService, MultaService>();
 builder.Services.AddScoped<IResenaService, ResenaService>();
 
 builder.Services.AddScoped<IDashboardService, DashboardService>();
-
-/*
-builder.Services.AddScoped<ILibroService, LibroService>();
-
-builder.Services.AddScoped<IUsuarioService, UsuarioService>();
-
-builder.Services.AddScoped<IPrestamoService, PrestamoService>();
-
-builder.Services.AddScoped<IMultaService, MultaService>();
-
-builder.Services.AddScoped<IResenaService, ResenaService>();
-
-builder.Services.AddScoped<IDashboardService, DashboardService>();
-*/
 
 builder.Services.AddHttpContextAccessor();
 
