@@ -133,8 +133,7 @@ public class LibroService : ILibroService
                 .AnyAsync(x => x.LibroId == id);
 
         if (tienePrestamos)
-            throw new Exception(
-                "No se puede eliminar un libro con préstamos registrados");
+            return false;
 
         libro.Estado = false;
 

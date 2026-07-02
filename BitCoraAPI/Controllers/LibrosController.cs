@@ -78,10 +78,13 @@ public class LibrosController : ControllerBase
         Delete(int id)
     {
         var result =
-            await _service.DeleteAsync(id);
+    await _service.DeleteAsync(id);
 
         if (!result)
-            return NotFound();
+        {
+            return BadRequest(
+                "No se puede eliminar un libro con préstamos registrados");
+        }
 
         return Ok();
     }
