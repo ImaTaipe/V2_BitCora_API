@@ -19,6 +19,7 @@ namespace BitCoraAPI.Data
         public DbSet<Resena> Resenas => Set<Resena>();
 
         public DbSet<Multa> Multas => Set<Multa>();
+        public DbSet<Categoria> Categorias => Set<Categoria>();
 
         protected override void OnModelCreating(
             ModelBuilder modelBuilder)
@@ -32,6 +33,11 @@ namespace BitCoraAPI.Data
             modelBuilder.Entity<Libro>()
                 .HasIndex(x => x.ISBN)
                 .IsUnique();
+            modelBuilder.Entity<Libro>()
+    .HasOne(x => x.Categoria)
+    .WithMany(x => x.Libros)
+    .HasForeignKey(x => x.CategoriaId)
+    .OnDelete(DeleteBehavior.Restrict);
         }
 
     }

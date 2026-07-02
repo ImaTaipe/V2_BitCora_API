@@ -31,4 +31,21 @@ public class AuthController : ControllerBase
 
         return Ok(response);
     }
+
+    [HttpPost("register")]
+    public async Task<IActionResult>
+Register(RegisterDto dto)
+    {
+        var response =
+            await _authService
+                .RegisterAsync(dto);
+
+        if (response == null)
+        {
+            return BadRequest(
+                "El correo ya existe");
+        }
+
+        return Ok(response);
+    }
 }

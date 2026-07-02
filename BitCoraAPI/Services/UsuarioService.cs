@@ -144,4 +144,67 @@ public class UsuarioService : IUsuarioService
 
         return true;
     }
+    public async Task<PerfilUsuarioDto?>
+GetPerfilAsync(int usuarioId)
+    {
+        var usuario = await _context.Usuarios
+            .FirstOrDefaultAsync(x => x.Id == usuarioId);
+
+        if (usuario == null)
+            return null;
+
+        return new PerfilUsuarioDto
+        {
+            NombreCompleto = usuario.NombreCompleto,
+            Correo = usuario.Correo,
+            Telefono = usuario.Telefono,
+            Direccion = usuario.Direccion
+        };
+    }
+    public async Task<bool>
+ActualizarPerfilAsync(
+    int usuarioId,
+    ActualizarPerfilDto dto)
+    {
+        var usuario = await _context.Usuarios
+            .FirstOrDefaultAsync(x => x.Id == usuarioId);
+
+        if (usuario == null)
+            return false;
+
+        usuario.NombreCompleto = dto.NombreCompleto;
+        usuario.Telefono = dto.Telefono;
+        usuario.Direccion = dto.Direccion;
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
+    public async Task<bool>
+CambiarPasswordAsync(
+    int usuarioId,
+    CambiarPasswordDto dto)
+    {
+        var usuario = await _context.Usuarios
+            .FirstOrDefaultAsync(x => x.Id == usuarioId);
+
+        if (usuario == null)
+            return false;
+
+        var passwordCorrecta =
+            BCrypt.Net.BCrypt.Verify(
+                dto.PasswordActual,
+                usuario.PasswordHash);
+
+        if (!passwordCorrecta)
+            return false;
+
+        usuario.PasswordHash =
+            BCrypt.Net.BCrypt.HashPassword(
+                dto.PasswordNueva);
+
+        await _context.SaveChangesAsync();
+
+        return true;
+    }
 }

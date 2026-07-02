@@ -4,6 +4,7 @@ using BitCoraAPI.Models;
 
 using BitCoraAPI.DTOs.Libros;
 using BitCoraAPI.DTOs.Usuarios;
+using BitCoraAPI.DTOs.Categorias;
 
 namespace BitCoraAPI.Mappings;
 
@@ -18,6 +19,7 @@ public class MappingProfile : Profile
             src => src.Resenas == null
                 ? 0
                 : src.Resenas.Count))
+
     .ForMember(
         dest => dest.PromedioEstrellas,
         opt => opt.MapFrom(
@@ -25,7 +27,14 @@ public class MappingProfile : Profile
                    !src.Resenas.Any()
                 ? 0
                 : src.Resenas.Average(
-                    r => r.Estrellas)));
+                    r => r.Estrellas)))
+
+    .ForMember(
+        dest => dest.Categoria,
+        opt => opt.MapFrom(
+            src => src.Categoria != null
+                ? src.Categoria.Nombre
+                : ""));
 
         CreateMap<CreateLibroDto, Libro>();
 
@@ -36,5 +45,10 @@ public class MappingProfile : Profile
         CreateMap<CreateUsuarioDto, Usuario>();
 
         CreateMap<UpdateUsuarioDto, Usuario>();
+        CreateMap<Categoria, CategoriaDto>();
+
+        CreateMap<CreateCategoriaDto, Categoria>();
+
+        CreateMap<UpdateCategoriaDto, Categoria>();
     }
 }

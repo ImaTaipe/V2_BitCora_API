@@ -16,4 +16,13 @@ public interface IUsuarioService
         UpdateUsuarioDto dto);
 
     Task<bool> DeleteAsync(int id);
+
+    Task<PerfilUsuarioDto?> GetPerfilAsync(int usuarioId);
+
+    Task<bool> ActualizarPerfilAsync(
+        int usuarioId,
+        ActualizarPerfilDto dto);
+    Task<bool> CambiarPasswordAsync(
+    int usuarioId,
+    CambiarPasswordDto dto);
 }

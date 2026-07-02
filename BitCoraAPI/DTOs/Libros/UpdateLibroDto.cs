@@ -17,6 +17,7 @@
         public int Stock { get; set; }
 
         public bool Estado { get; set; }
+        public int? CategoriaId { get; set; }
 
         public IFormFile? Imagen { get; set; }
     }

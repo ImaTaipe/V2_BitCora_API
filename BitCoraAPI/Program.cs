@@ -95,6 +95,8 @@ builder.Services.AddScoped<IResenaService, ResenaService>();
 
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 
+builder.Services.AddScoped<ICategoriaService, CategoriaService>();
+
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<

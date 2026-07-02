@@ -34,7 +34,8 @@ public class LibroService : ILibroService
     {
         var libros =
     await _context.Libros
-        .Include(x => x.Resenas)
+    .Include(x => x.Resenas)
+    .Include(x => x.Categoria)
         .Where(x => x.Estado)
         .OrderBy(x => x.Titulo)
         .ToListAsync();
@@ -47,6 +48,7 @@ public class LibroService : ILibroService
         var libro =
             await _context.Libros
                 .Include(x => x.Resenas)
+                .Include(x => x.Categoria)
                 .FirstOrDefaultAsync(x => x.Id == id);
 
         if (libro == null)
@@ -77,7 +79,8 @@ public class LibroService : ILibroService
             Stock = dto.Stock,
             Estado = dto.Estado,
             UrlImagen = imageUrl,
-            FechaCreacion = DateTime.Now
+            FechaCreacion = DateTime.Now,
+            CategoriaId = dto.CategoriaId,
         };
 
         _context.Libros.Add(libro);
@@ -106,6 +109,7 @@ public class LibroService : ILibroService
         libro.Anio = dto.Anio;
         libro.Stock = dto.Stock;
         libro.Estado = dto.Estado;
+        libro.CategoriaId = dto.CategoriaId;
 
         if (dto.Imagen != null)
         {

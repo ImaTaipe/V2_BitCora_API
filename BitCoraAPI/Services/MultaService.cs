@@ -92,6 +92,8 @@ namespace BitCoraAPI.Services
         {
             var multa =
                 await _context.Multas
+                    .Include(x => x.Prestamo)
+                    .ThenInclude(x => x!.Libro)
                     .FirstOrDefaultAsync(x =>
                         x.Id == id);
 
@@ -99,6 +101,19 @@ namespace BitCoraAPI.Services
                 return false;
 
             multa.Estado = "Pagada";
+
+            var prestamo = multa.Prestamo;
+
+            if (prestamo != null &&
+                prestamo.Estado != "Devuelto")
+            {
+                prestamo.Estado = "Devuelto";
+
+                prestamo.FechaEntregaReal =
+                    DateTime.Now;
+
+                prestamo.Libro!.Stock++;
+            }
 
             await _context.SaveChangesAsync();
 
