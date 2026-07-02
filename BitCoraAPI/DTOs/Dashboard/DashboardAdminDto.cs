@@ -32,5 +32,8 @@
         public int LibrosDisponibles { get; set; }
 
         public int LibrosPrestados { get; set; }
+        public List<string> UsuariosSancionadosLabels { get; set; } = [];
+
+        public List<int> UsuariosSancionadosCantidad { get; set; } = [];
     }
 }

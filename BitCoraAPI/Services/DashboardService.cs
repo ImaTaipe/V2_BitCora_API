@@ -15,9 +15,49 @@ namespace BitCoraAPI.Services
 
         public async Task<DashboardAdminDto> GetDashboardAdminAsync()
         {
-            var topLibros = await _context.Prestamos.Include(x => x.Libro).GroupBy(x => x.Libro!.Titulo).OrderByDescending(x => x.Count()).Take(5).Select(x => $"{x.Key} ({x.Count()} préstamos)").ToListAsync();
-            var usuariosSancionados = await _context.Multas.Include(x => x.Usuario).GroupBy(x => x.Usuario!.NombreCompleto).OrderByDescending(x => x.Count()).Take(5).Select(x => $"{x.Key} ({x.Count()} multas)").ToListAsync();
+            var topLibrosData =
+    await _context.Prestamos
+    .Include(x => x.Libro)
+    .GroupBy(x => x.Libro!.Titulo)
+    .Select(x => new
+    {
+        Libro = x.Key,
+        Cantidad = x.Count()
+    })
+    .OrderByDescending(x => x.Cantidad)
+    .Take(5)
+    .ToListAsync();
+            var usuariosSancionados =
+await _context.Multas
+    .Include(x => x.Usuario)
+    .GroupBy(x => x.Usuario!.NombreCompleto)
+    .OrderByDescending(x => x.Count())
+    .Take(5)
+    .Select(x => new
+    {
+        Nombre = x.Key,
+        Cantidad = x.Count()
+    })
+    .ToListAsync();
+            var ultimos6Meses = Enumerable.Range(0, 6)
+    .Select(i => DateTime.Now.AddMonths(-5 + i))
+    .ToList();
 
+            var mesesPrestamos = new List<string>();
+            var prestamosPorMes = new List<int>();
+
+            foreach (var mes in ultimos6Meses)
+            {
+                mesesPrestamos.Add(
+                    mes.ToString("MMM")
+                );
+
+                prestamosPorMes.Add(
+                    await _context.Prestamos.CountAsync(x =>
+                        x.FechaPrestamo.Month == mes.Month &&
+                        x.FechaPrestamo.Year == mes.Year)
+                );
+            }
             return new DashboardAdminDto
             {
                 TotalLibros = await _context.Libros.CountAsync(),
@@ -28,8 +68,35 @@ namespace BitCoraAPI.Services
                 PrestamosVencidos = await _context.Prestamos.CountAsync(x => x.Estado == "Entregado" && x.FechaDevolucionMaxima < DateTime.Now),
                 LibrosSinStock = await _context.Libros.CountAsync(x => x.Stock <= 0),
                 MontoPendienteMultas = await _context.Multas.Where(x => x.Estado == "Pendiente").SumAsync(x => (decimal?)x.Monto) ?? 0,
-                TopLibros = topLibros,
-                UsuariosSancionados = usuariosSancionados
+                MesesPrestamos = mesesPrestamos,
+
+                PrestamosPorMes = prestamosPorMes,
+
+                TopLibrosLabels =
+    topLibrosData
+        .Select(x => x.Libro)
+        .ToList(),
+
+                TopLibrosCantidad =
+    topLibrosData
+        .Select(x => x.Cantidad)
+        .ToList(),
+
+                LibrosDisponibles =
+    await _context.Libros.SumAsync(x => x.Stock),
+
+                LibrosPrestados =
+    await _context.Prestamos.CountAsync(x =>
+        x.Estado == "Entregado"),
+                UsuariosSancionadosLabels =
+usuariosSancionados
+    .Select(x => x.Nombre)
+    .ToList(),
+
+                UsuariosSancionadosCantidad =
+usuariosSancionados
+    .Select(x => x.Cantidad)
+    .ToList(),
             };
         }
 
@@ -103,6 +170,5 @@ GetDashboardLectorAsync(
                         .ToList()
             };
         }
-        //PRUEBA
     }
 }
