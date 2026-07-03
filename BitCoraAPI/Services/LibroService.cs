@@ -109,7 +109,10 @@ public class LibroService : ILibroService
         libro.Anio = dto.Anio;
         libro.Stock = dto.Stock;
         libro.Estado = dto.Estado;
-        libro.CategoriaId = dto.CategoriaId;
+        libro.CategoriaId =
+    string.IsNullOrWhiteSpace(dto.CategoriaId)
+        ? null
+        : int.Parse(dto.CategoriaId);
 
         if (dto.Imagen != null)
         {
@@ -170,7 +173,7 @@ public class LibroService : ILibroService
 
         var request =
             _httpContextAccessor.HttpContext!.Request;
-
+            
         return
             $"{request.Scheme}://{request.Host}/images/{fileName}";
     }

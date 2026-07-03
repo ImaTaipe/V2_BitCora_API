@@ -114,14 +114,15 @@ public class CategoriaService : ICategoriaService
         if (categoria == null)
             return false;
 
-        var tieneLibros =
-            await _context.Libros
-                .AnyAsync(x =>
-                    x.CategoriaId == id);
+        var libros =
+    await _context.Libros
+        .Where(x => x.CategoriaId == id)
+        .ToListAsync();
 
-        if (tieneLibros)
-            throw new Exception(
-                "No se puede eliminar una categoría con libros asociados");
+        foreach (var libro in libros)
+        {
+            libro.CategoriaId = null;
+        }
 
         categoria.Estado = false;
 
